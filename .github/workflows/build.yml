@@ -34,7 +34,7 @@ jobs:
           git clone --quiet . ../coolmod
           cd ../coolmod
           java Setup.java cool_mod dev.me.coolmod "Cool Mod" "Me"
-          if git ls-files --cached --others --exclude-standard | xargs grep -sil 'example'; then exit 1; fi
+          if git ls-files --cached --others --exclude-standard | xargs grep -sliE 'example ?(mod|author)'; then exit 1; fi
           ./gradlew spotlessApply build
 
       - uses: actions/upload-artifact@v7

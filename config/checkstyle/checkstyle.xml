@@ -8,7 +8,7 @@
   <module name="RegexpSingleline">
     <property name="id" value="ClientBoundary"/>
     <property name="fileExtensions" value="java"/>
-    <property name="format" value="^import (static )?(net\.minecraft|net\.neoforged\.neoforge|com\.example\.examplemod)\.client\."/>
+    <property name="format" value="\b((net\.minecraft|net\.neoforged\.neoforge|com\.example\.examplemod)\.client|com\.mojang\.(blaze3d|renderpearl))\b"/>
     <property name="message" value="A dedicated server has no client classes. Move this to the neoforge.client package."/>
   </module>
   <module name="RegexpSingleline">
