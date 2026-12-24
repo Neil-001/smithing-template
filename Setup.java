@@ -11,7 +11,8 @@ void main(String... args) throws IOException {
     if (!packageName.matches("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+") || !SourceVersion.isName(packageName))
         fail(packageName + " isn't a package name such as dev.me.coolmod.");
     if (!SourceVersion.isName(type)) fail("The name needs to start with a letter from A to Z.");
-    if ((name + author).matches(".*[\"\\\\\\p{Cntrl}].*")) fail("The name and author can't hold quotes or backslashes.");
+    if ((name + author).matches(".*[$\"\\\\\\p{Cntrl}].*"))
+        fail("The name and author can't hold quotes, backslashes or dollar signs.");
 
     Map<String, String> replacements = Map.of(
             "com.example.examplemod", packageName,
@@ -38,7 +39,7 @@ void main(String... args) throws IOException {
     List<Path> files;
     try (Stream<Path> found = Files.walk(Path.of(""))) {
         files = found.filter(Files::isRegularFile)
-                .filter(file -> !file.toString().matches("(.*[/\\\\])?(\\.git|\\.gradle|build|run|wrapper)[/\\\\].*"))
+                .filter(file -> !file.toString().matches("(.*[/\\\\])?(\\.git|\\.gradle|bin|build|out|run|wrapper)[/\\\\].*"))
                 .toList();
     }
     for (Path file : files) {
