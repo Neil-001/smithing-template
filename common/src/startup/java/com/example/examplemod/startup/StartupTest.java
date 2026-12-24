@@ -9,6 +9,7 @@ import java.util.Deque;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.world.Difficulty;
@@ -80,7 +81,7 @@ public final class StartupTest {
                         settings,
                         new WorldOptions(0, false, false),
                         WorldPresets::createTestWorldDimensions,
-                        mc.gui.screen());
+                        new TitleScreen());
     }
 
     private void capture() {

@@ -15,6 +15,7 @@ public final class ExampleMod {
 
     public static Component heading(float yaw) {
         return Component.translatable(
-                "heading.examplemod", Component.translatable(Heading.fromYaw(yaw).key()));
+                "heading.examplemod",
+                Component.translatable(Heading.fromYaw(yaw).key()));
     }
 }
