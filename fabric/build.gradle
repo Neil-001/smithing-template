@@ -56,6 +56,7 @@ processResources {
 
 jar {
 	from core.main.output, common.main.output, common.client.output
+	notCompatibleWithConfigurationCache('Loom lists the client files in the manifest before they are compiled')
 }
 
 def startupJar = tasks.register('startupJar', Jar) {
