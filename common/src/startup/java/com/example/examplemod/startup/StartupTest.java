@@ -39,7 +39,8 @@ public final class StartupTest {
             MixinEnvironment.getCurrentEnvironment().audit();
             command("give @s compass");
         }));
-        steps.add(new Step("the compass", this::holdingCompass, () -> command("heading")));
+        steps.add(new Step("the compass", this::holdingCompass, () -> {}));
+        steps.add(new Step("the /heading command", this::knowsHeading, () -> command("heading")));
         steps.add(new Step("the reply", () -> waited > SETTLE, this::capture));
         steps.add(new Step(
                 "the picture", () -> waited > SETTLE && Files.exists(Path.of("screenshots", PICTURE)), this::pass));
@@ -59,6 +60,11 @@ public final class StartupTest {
     private boolean holdingCompass() {
         LocalPlayer player = mc.player;
         return player != null && player.isHolding(Items.COMPASS);
+    }
+
+    private boolean knowsHeading() {
+        LocalPlayer player = mc.player;
+        return player != null && player.connection.getCommands().getRoot().getChild("heading") != null;
     }
 
     private void command(String command) {

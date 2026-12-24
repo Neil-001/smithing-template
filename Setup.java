@@ -1,3 +1,4 @@
+import java.nio.charset.MalformedInputException;
 import javax.lang.model.SourceVersion;
 
 void main(String... args) throws IOException {
@@ -30,27 +31,32 @@ void main(String... args) throws IOException {
     UnaryOperator<String> fill =
             text -> placeholder.matcher(text).replaceAll(m -> Matcher.quoteReplacement(replacements.get(m.group())));
 
-    Files.writeString(Path.of("README.md"), "# Example Mod\n");
-    Files.delete(Path.of("Setup.java"));
-    Path workflow = Path.of(".github/workflows/build.yml");
-    Files.writeString(workflow, Files.readString(workflow)
-            .replaceFirst("(?s)\n      - name: Set up a mod from the template.*?\n(?=\n)", ""));
-
-    List<Path> files;
+    Map<Path, String> texts = new HashMap<>();
     try (Stream<Path> found = Files.walk(Path.of(""))) {
-        files = found.filter(Files::isRegularFile)
+        for (Path file : found.filter(Files::isRegularFile)
                 .filter(file -> !file.toString().matches("(.*[/\\\\])?(\\.git|\\.gradle|bin|build|out|run|wrapper)[/\\\\].*"))
-                .toList();
+                .toList()) {
+            try {
+                texts.put(file, Files.readString(file));
+            } catch (MalformedInputException _) {
+                IO.println("Left " + file + " alone, because it isn't text.");
+            }
+        }
     }
-    for (Path file : files) {
-        String text = Files.readString(file), filled = fill.apply(text);
+    texts.remove(Path.of("Setup.java"));
+    texts.put(Path.of("README.md"), "# Example Mod\n");
+    texts.computeIfPresent(Path.of(".github/workflows/build.yml"), (_, text) ->
+            text.replaceFirst("(?s)\n      - name: Set up a mod from the template.*?\n(?=\n)", ""));
+
+    for (Path file : texts.keySet()) {
+        Files.writeString(file, fill.apply(texts.get(file)));
         Path target = Path.of(fill.apply(file.toString().replace('\\', '/')));
-        if (!filled.equals(text)) Files.writeString(file, filled);
         if (target.equals(file)) continue;
         Files.createDirectories(target.getParent());
         Files.move(file, target);
         for (Path folder = file.getParent(); isEmpty(folder); folder = folder.getParent()) Files.delete(folder);
     }
+    Files.delete(Path.of("Setup.java"));
     IO.println("Set up " + name + ". Run ./gradlew spotlessApply build next.");
 }
 
