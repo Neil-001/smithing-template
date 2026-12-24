@@ -22,6 +22,7 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach {
+	mustRunAfter ':spotlessApply'
 	options.release = 25
 	options.compilerArgs.addAll('-Xlint:all,-classfile', '-Werror')
 	options.errorprone {

@@ -21,6 +21,7 @@ spotless {
 }
 
 tasks.register('checkstyle', Checkstyle) {
+	mustRunAfter 'spotlessApply'
 	source = fileTree(rootDir) {
 		include '*.gradle', '*/build.gradle', 'build-logic/src/**/*.gradle', '*/src/**/*.java'
 	}
