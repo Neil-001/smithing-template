@@ -6,12 +6,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -30,6 +33,7 @@ public final class StartupTest {
 
     private final Minecraft mc = Minecraft.getInstance();
     private final Deque<Step> steps = new ArrayDeque<>();
+    private volatile boolean answered;
     private int waited;
 
     public StartupTest() {
@@ -39,8 +43,8 @@ public final class StartupTest {
             MixinEnvironment.getCurrentEnvironment().audit();
             command("give @s compass");
         }));
-        steps.add(new Step("the compass", this::holdingCompass, () -> {}));
-        steps.add(new Step("the /heading command", this::knowsHeading, () -> command("heading")));
+        steps.add(new Step("the compass", this::holdingCompass, this::askHeading));
+        steps.add(new Step("/heading to succeed", () -> answered, () -> {}));
         steps.add(new Step("the reply", () -> waited > SETTLE, this::capture));
         steps.add(new Step(
                 "the picture", () -> waited > SETTLE && Files.exists(Path.of("screenshots", PICTURE)), this::pass));
@@ -62,9 +66,14 @@ public final class StartupTest {
         return player != null && player.isHolding(Items.COMPASS);
     }
 
-    private boolean knowsHeading() {
-        LocalPlayer player = mc.player;
-        return player != null && player.connection.getCommands().getRoot().getChild("heading") != null;
+    private void askHeading() {
+        IntegratedServer server = Objects.requireNonNull(mc.getSingleplayerServer());
+        server.execute(() -> {
+            CommandSourceStack player =
+                    server.getPlayerList().getPlayers().getFirst().createCommandSourceStack();
+            server.getCommands()
+                    .performPrefixedCommand(player.withCallback((success, _) -> answered = success), "heading");
+        });
     }
 
     private void command(String command) {
