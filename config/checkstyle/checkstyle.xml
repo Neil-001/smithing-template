@@ -3,12 +3,12 @@
 <module name="Checker">
   <module name="SuppressionSingleFilter">
     <property name="id" value="ClientBoundary"/>
-    <property name="files" value="[\\/](common|fabric)[\\/]|[\\/]client[\\/]|[\\/]src[\\/]startup[\\/]"/>
+    <property name="files" value="^(?!.*[\\/]neoforge[\\/]src[\\/]main[\\/](?!.*[\\/]neoforge[\\/]client[\\/]))"/>
   </module>
   <module name="RegexpSingleline">
     <property name="id" value="ClientBoundary"/>
     <property name="fileExtensions" value="java"/>
-    <property name="format" value="\b((net\.minecraft|net\.neoforged\.neoforge|com\.example\.examplemod)\.client|com\.mojang\.(blaze3d|renderpearl))\b"/>
+    <property name="format" value="\b((net\.minecraft|net\.neoforged\.neoforge|com\.example\.examplemod(\.neoforge)?)\.client|com\.mojang\.(blaze3d|renderpearl))\b"/>
     <property name="message" value="A dedicated server has no client classes. Move this to the neoforge.client package."/>
   </module>
   <module name="RegexpSingleline">
