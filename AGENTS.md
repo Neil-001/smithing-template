@@ -9,6 +9,7 @@ Use JDK 25 and run `./gradlew build` after every change. Findings from javac, Er
 - `./gradlew :core:test` tests logic in seconds without the game. `./gradlew spotlessApply` formats Java with Palantir's formatter and removes unused imports.
 - `./gradlew :fabric:startupTest` and `./gradlew :neoforge:startupTest` start the game with the built jar, play the steps in `StartupTest` and save a picture in `<loader>/build/startup/screenshots/`. CI runs both. Add a step when you add something a player sees or does, and look at the picture.
 - On a machine without a display or a GPU, run them with `CI=true xvfb-run -a`, as `build.yml` does. Loom allows software rendering only when `CI` is set.
+- The exports in `org.gradle.jvmargs` let Error Prone run inside the Gradle daemon. Without them Gradle forks separate compiler JVMs and keeps them alive.
 - `./gradlew :fabric:runClient` and `./gradlew :neoforge:runClient` start a development game.
 
 ## Where code goes
