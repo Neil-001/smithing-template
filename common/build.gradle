@@ -1,0 +1,25 @@
+plugins {
+	id 'mod-java'
+	alias(libs.plugins.loom)
+}
+
+loom {
+	splitEnvironmentSourceSets()
+	runs.clear()
+}
+
+sourceSets {
+	startup {
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
+	}
+}
+
+dependencies {
+	minecraft libs.minecraft
+	implementation project(':core')
+	compileOnly libs.mixin
+}
+
+tasks.named('check') {
+	dependsOn 'startupClasses'
+}

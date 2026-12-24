@@ -1,0 +1,103 @@
+import java.time.Duration
+
+plugins {
+	id 'mod-java'
+	alias(libs.plugins.moddev)
+}
+
+evaluationDependsOn ':core'
+evaluationDependsOn ':common'
+
+def core = project(':core').sourceSets
+def common = project(':common').sourceSets
+
+sourceSets {
+	startup {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output + common.startup.output
+	}
+}
+
+def startupDir = layout.buildDirectory.dir('startup')
+def startupGame = tasks.register('startupGame', Sync) {
+	into startupDir
+	into('mods') {
+		from tasks.named('jar')
+	}
+}
+
+neoForge {
+	enable {
+		version = libs.versions.neoforge.get()
+		disableRecompilation = true
+	}
+	mods {
+		examplemod {
+			sourceSet sourceSets.main
+			sourceSet core.main
+			sourceSet common.main
+			sourceSet common.client
+		}
+		startup {
+			sourceSet sourceSets.startup
+			sourceSet common.startup
+		}
+	}
+	runs {
+		configureEach {
+			systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+		}
+		client {
+			client()
+			loadedMods = [mods.examplemod]
+		}
+		server {
+			server()
+			loadedMods = [mods.examplemod]
+		}
+		startup {
+			client()
+			gameDirectory = startupDir
+			sourceSet = sourceSets.startup
+			loadedMods = [mods.startup]
+			taskBefore startupGame
+		}
+	}
+	addModdingDependenciesTo sourceSets.startup
+}
+
+dependencies {
+	implementation core.main.output
+	implementation common.main.output
+	implementation common.client.output
+}
+
+processResources {
+	def metadata = [
+			version: project.version,
+			minecraft: libs.versions.minecraft.get(),
+			neoforge: libs.versions.neoforge.get()
+	]
+	inputs.properties metadata
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand metadata
+	}
+}
+
+jar {
+	from core.main.output, common.main.output, common.client.output
+}
+
+tasks.named('runStartup') {
+	timeout = Duration.ofMinutes(5)
+	doLast {
+		if (!startupDir.get().file('passed').asFile.exists()) throw new GradleException('The game closed before the start-up test passed')
+	}
+}
+
+tasks.register('startupTest') {
+	dependsOn 'runStartup'
+}
+
+tasks.named('check') {
+	dependsOn 'startupClasses'
+}

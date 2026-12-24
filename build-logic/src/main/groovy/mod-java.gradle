@@ -1,0 +1,44 @@
+plugins {
+	id 'java-library'
+	id 'net.ltgt.errorprone'
+}
+
+def libs = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+base {
+	archivesName = "${rootProject.name}-${project.name}"
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	compileOnly libs.findLibrary('jspecify').get()
+	errorprone libs.findLibrary('errorprone').get()
+	errorprone libs.findLibrary('nullaway').get()
+	testImplementation libs.findLibrary('junit').get()
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.compilerArgs.addAll('-Xlint:all,-classfile', '-Werror')
+	options.errorprone {
+		error('NullAway')
+		option('NullAway:AnnotatedPackages', project.group.toString())
+		option('NullAway:JSpecifyMode', 'true')
+	}
+}
+
+tasks.named('compileTestJava') {
+	options.errorprone.disable('NullAway')
+}
+
+tasks.withType(Test).configureEach {
+	useJUnitPlatform()
+	testLogging {
+		events 'failed'
+		exceptionFormat = 'full'
+	}
+}

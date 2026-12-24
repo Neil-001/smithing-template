@@ -1,0 +1,93 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main, '**/stable']
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: ./gradlew build
+
+      - name: Set up a mod from the template and build it
+        run: |
+          git clone --quiet . ../coolmod
+          cd ../coolmod
+          java Setup.java cool_mod dev.me.coolmod "Cool Mod" "Me"
+          if git ls-files --cached --others --exclude-standard | xargs grep -sil 'example'; then exit 1; fi
+          ./gradlew spotlessApply build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: |
+            fabric/build/libs/
+            neoforge/build/libs/
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: '*/build/reports/tests/'
+
+  startup:
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, neoforge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ALSOFT_DRIVERS: 'null'
+      SDL_VIDEODRIVER: x11
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+
+      - run: xvfb-run -a ./gradlew :${{ matrix.loader }}:startupTest
+
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: startup-${{ matrix.loader }}
+          path: |
+            ${{ matrix.loader }}/build/startup/screenshots/
+            ${{ matrix.loader }}/build/startup/logs/
+            ${{ matrix.loader }}/build/startup/crash-reports/
+
+  build:
+    needs: [check, startup]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: needs.check.result != 'success' || needs.startup.result != 'success'
+        run: exit 1

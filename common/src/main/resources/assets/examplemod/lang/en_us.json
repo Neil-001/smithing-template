@@ -1,0 +1,11 @@
+{
+  "heading.examplemod": "Facing %s",
+  "heading.examplemod.south": "south",
+  "heading.examplemod.south_west": "south-west",
+  "heading.examplemod.west": "west",
+  "heading.examplemod.north_west": "north-west",
+  "heading.examplemod.north": "north",
+  "heading.examplemod.north_east": "north-east",
+  "heading.examplemod.east": "east",
+  "heading.examplemod.south_east": "south-east"
+}

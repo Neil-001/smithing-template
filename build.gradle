@@ -1,0 +1,33 @@
+plugins {
+	id 'base'
+	id 'checkstyle'
+	alias(libs.plugins.spotless)
+	alias(libs.plugins.loom) apply false
+}
+
+repositories {
+	mavenCentral()
+}
+
+checkstyle {
+	toolVersion = libs.versions.checkstyle.get()
+}
+
+spotless {
+	java {
+		target '*/src/**/*.java'
+		palantirJavaFormat(libs.versions.palantir.format.get())
+	}
+}
+
+tasks.register('checkstyle', Checkstyle) {
+	source = fileTree(rootDir) {
+		include '*.gradle', '*/build.gradle', 'build-logic/src/**/*.gradle', '*/src/**/*.java'
+	}
+	classpath = files()
+	reports.html.required = false
+}
+
+tasks.named('check') {
+	dependsOn 'checkstyle'
+}

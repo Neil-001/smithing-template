@@ -1,0 +1,84 @@
+import java.time.Duration
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
+
+plugins {
+	id 'mod-java'
+	alias(libs.plugins.loom)
+}
+
+evaluationDependsOn ':core'
+evaluationDependsOn ':common'
+
+def core = project(':core').sourceSets
+def common = project(':common').sourceSets
+
+loom {
+	splitEnvironmentSourceSets()
+	mods {
+		examplemod {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+			sourceSet 'main', ':core'
+			sourceSet 'main', ':common'
+			sourceSet 'client', ':common'
+		}
+	}
+}
+
+sourceSets {
+	startup {
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + common.startup.output
+	}
+}
+
+dependencies {
+	minecraft libs.minecraft
+	implementation libs.fabric.loader
+	implementation libs.fabric.api
+	implementation core.main.output
+	implementation common.main.output
+	clientImplementation common.client.output
+	productionRuntimeMods(libs.fabric.api) { transitive = false }
+}
+
+processResources {
+	def metadata = [
+			version: project.version,
+			minecraft: libs.versions.minecraft.get(),
+			loader: libs.versions.fabric.loader.get(),
+			api: libs.versions.fabric.api.get()
+	]
+	inputs.properties metadata
+	filesMatching('fabric.mod.json') {
+		expand metadata
+	}
+}
+
+jar {
+	from core.main.output, common.main.output, common.client.output
+}
+
+def startupJar = tasks.register('startupJar', Jar) {
+	from sourceSets.startup.output, common.startup.output
+	archiveClassifier = 'startup'
+	destinationDirectory = layout.buildDirectory.dir('startup-mod')
+}
+
+def startupDir = layout.buildDirectory.dir('startup')
+def resetStartup = tasks.register('resetStartup', Delete) {
+	delete startupDir
+}
+
+tasks.register('startupTest', ClientProductionRunTask) {
+	dependsOn resetStartup
+	mods.from startupJar
+	runDir = startupDir
+	timeout = Duration.ofMinutes(5)
+	doLast {
+		if (!startupDir.get().file('passed').asFile.exists()) throw new GradleException('The game closed before the start-up test passed')
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'startupClasses'
+}

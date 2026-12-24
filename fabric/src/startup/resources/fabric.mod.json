@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "examplemod-startup",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.examplemod.fabric.FabricStartupTest"]
+  },
+  "depends": {
+    "examplemod": "*"
+  }
+}
