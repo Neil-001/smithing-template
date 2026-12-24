@@ -39,9 +39,9 @@ Code in the wrong module doesn't compile. Both loaders use the same compiled `co
 | Common bugs and all compiler warnings | Error Prone and javac |
 | Comments and star imports | Checkstyle |
 | Formatting and unused imports | Spotless with Palantir's formatter |
-| A crash at launch, a broken mixin or a missing HUD | the start-up tests |
+| A crash at launch, or a mixin that no longer applies | the start-up tests |
 
-The start-up tests start the real game with the built jar on each loader, create a world, take the steps in [`StartupTest`](common/src/startup/java/com/example/examplemod/startup/StartupTest.java) and save a picture. CI runs them on every pull request and keeps the pictures.
+The start-up tests start the real game with the built jar on each loader, create a world, take the steps in [`StartupTest`](common/src/startup/java/com/example/examplemod/startup/StartupTest.java) and save a picture. CI runs them on every pull request and keeps the pictures, which show what the checks can't judge, such as a missing HUD.
 
 ## For coding agents
 
