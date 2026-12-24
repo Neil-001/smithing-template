@@ -10,7 +10,7 @@ Use JDK 25 and run `./gradlew build` after every change. Findings from javac, Er
 - `./gradlew :fabric:startupTest` and `./gradlew :neoforge:startupTest` start the game with the built jar, play the steps in `StartupTest` and save a picture in `<loader>/build/startup/screenshots/`. CI runs both. Add a step when you add something a player sees or does, and look at the picture.
 - On a machine without a display or a GPU, run them with `CI=true xvfb-run -a`, as `build.yml` does. Loom allows software rendering only when `CI` is set.
 - `./gradlew :fabric:runClient` and `./gradlew :neoforge:runClient` start a development game.
-- `.claude/hooks/check.sh` formats the code and runs `check` when an agent finishes with uncommitted changes.
+- `.agents/hooks/check.sh` formats the code and runs `check` when an agent finishes with uncommitted changes. Claude Code calls it from `.claude/settings.json` and Codex from `.codex/hooks.json`. Codex skips it until you trust it with `/hooks`.
 
 ## Where code goes
 

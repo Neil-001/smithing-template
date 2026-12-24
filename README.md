@@ -45,7 +45,9 @@ The start-up tests start the real game with the built jar on each loader, create
 
 ## For coding agents
 
-The code has no comments. What it can't say is in the `AGENTS.md` of each module. For Claude Code, a [Stop hook](.claude/hooks/check.sh) runs when the agent finishes with uncommitted changes. It formats the code, runs `./gradlew check` and hands any errors back to the agent.
+The code has no comments. What it can't say is in the `AGENTS.md` of each module. A [Stop hook](.agents/hooks/check.sh) runs when an agent finishes with uncommitted changes. It formats the code, runs `./gradlew check` and hands any errors back to the agent.
+
+Claude Code and Codex both use it. Codex skips a project's hooks until you trust them, so run `/hooks` once and approve this one. For another agent, call the same script from its own hook settings. The script reads the hook's JSON from standard input, and exits with code 2 and the errors on standard error when a check fails.
 
 ## Limits
 
