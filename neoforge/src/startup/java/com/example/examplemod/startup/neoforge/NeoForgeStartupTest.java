@@ -1,4 +1,4 @@
-package com.example.examplemod.neoforge;
+package com.example.examplemod.startup.neoforge;
 
 import com.example.examplemod.startup.StartupTest;
 import net.neoforged.api.distmarker.Dist;

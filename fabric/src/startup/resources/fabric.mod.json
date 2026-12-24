@@ -4,7 +4,7 @@
   "version": "1",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.example.examplemod.fabric.FabricStartupTest"]
+    "client": ["com.example.examplemod.startup.fabric.FabricStartupTest"]
   },
   "depends": {
     "examplemod": "*"

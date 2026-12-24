@@ -1,4 +1,4 @@
-package com.example.examplemod.fabric;
+package com.example.examplemod.startup.fabric;
 
 import com.example.examplemod.startup.StartupTest;
 import net.fabricmc.api.ClientModInitializer;
